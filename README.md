@@ -7,9 +7,9 @@
 
 ## Introduction
 This is a simple Error State Kalman Filter (ESKF) for estimating 5 error states:
-- Altitude, in m/s$^2$
+- Altitude, in m/s²
 - Vertical velocity, m/s
-- Accelerometer bias, in m/s$^2$
+- Accelerometer bias, in m/s²
 - Barometer bias, in m
 - Angular error, in rad
 
@@ -51,7 +51,7 @@ The tests for this library were done in a custom PCB composed of an ESP32 chip (
 > This filter uses the **ENU** coordinate system.
 
 ## Summary
-<div style="display:flex; justify-content:center;">
+<div align="center">
 
 | Term  | Name
 | :---:  | :---
@@ -77,6 +77,7 @@ $$F = \begin{pmatrix}
 0 & 0 & 0 & 1 & 0\\
 0 & 0 & 0 & 0 & 1
 \end{pmatrix}$$
+
 <br>
 
 $$Q = \begin{pmatrix}
@@ -86,19 +87,21 @@ $$Q = \begin{pmatrix}
 0 & 0 & 0 & \sigma _{bb}^2\Delta t^2 & 0 \\
 0 & 0 & 0 & 0 & \sigma _{\theta e}^2\Delta t^2
 \end{pmatrix}$$
+
 <br>
 
-$$H_{bar} = \begin{pmatrix} 1 & 0 & 0 & 1 & 0\end{pmatrix} \quad
+$$H_{bar} = \begin{pmatrix} 1 & 0 & 0 & 1 & 0\end{pmatrix}$$
 
-R_{bar} = \begin{pmatrix} \sigma _{bar}^2\end{pmatrix}$$
+$$R_{bar} = (\sigma _{bar}^2)$$
+
 <br>
 
 $$H_{gps} = \begin{pmatrix}
 1 & 0 & 0 & 0 & 0 \\
 0 & 1 & 0 & 0 & 0
-\end{pmatrix} \quad
+\end{pmatrix}$$
 
-R_{gps} = \begin{pmatrix}
+$$R_{gps} = \begin{pmatrix}
 \sigma _{h,gps}^2 & 0 \\
 0 & \sigma _{vz,gps}^2
 \end{pmatrix}$$
@@ -150,6 +153,7 @@ After the configuration step, initialize the filter:
 ```c
 eskf_init(&eskf);
 ```
+<br>
 
 For the prediction step, the vertical acceleration must be provided (with gravity **removed**) through the below function. Although it is not used in the error model, it is needed for residual and integration operations, along with internal logic.  
 A multiplier for the Q matrix can also be set (≥ 1), allowing the inflation and deflation of the amount of trust in accelerometer measurements according to the current need.
@@ -157,6 +161,7 @@ A multiplier for the Q matrix can also be set (≥ 1), allowing the inflation an
 ```c
 eskf_predict(eskf_t *eskf, float az, float xQ);
 ```
+<br>
 
 Whenever GPS or barometer data is available, call the bellow functions, respectively, informing the latest measurements (altitude and/or vertical velocity). A multiplier for the R matrix can also be set (≥ 1), allowing the inflation and deflation of the amount of trust in GPS and barometer measurements according to the current need.
 
@@ -171,6 +176,8 @@ Returns *true* if the update was successful, *false* if rejected by the innovati
 > Barometer e GPS altitudes **must** have the same reference.
 
 > Setting the multipliers to large values might be more advantageous than zeroing them out.
+
+<br>
 
 The error and nominal states are in the ESKF instance, which can be accessed, respectively, with:
 
